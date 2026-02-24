@@ -7,9 +7,11 @@ import { analyzeImage, imageToBase64 } from './services/geminiService';
 import { ImageResult, QueueStatus, BatchResponse } from './types';
 import { exportToExcel } from './utils/excelExport';
 import { motion, AnimatePresence } from 'motion/react';
+import { AlertCircle, X } from 'lucide-react';
 
 export default function App() {
   const [status, setStatus] = useState<QueueStatus>('idle');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [currentBatch, setCurrentBatch] = useState<BatchResponse | null>(null);
   const [results, setResults] = useState<ImageResult[]>([]);
   const [history, setHistory] = useState<ImageResult[]>([]);
@@ -23,10 +25,12 @@ export default function App() {
   const handleInit = async () => {
     try {
       setStatus('loading');
+      setErrorMessage(null);
       await gasService.init();
       setStatus('ready');
     } catch (error) {
       console.error(error);
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to initialize queue');
       setStatus('error');
     }
   };
@@ -36,6 +40,7 @@ export default function App() {
     if (!confirm('Are you sure you want to reset the system? This will clear all progress.')) return;
     try {
       setStatus('loading');
+      setErrorMessage(null);
       await gasService.reset();
       setCurrentBatch(null);
       setResults([]);
@@ -43,6 +48,7 @@ export default function App() {
       setStatus('idle');
     } catch (error) {
       console.error(error);
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to reset system');
       setStatus('error');
     }
   };
@@ -51,7 +57,13 @@ export default function App() {
   const handleNext = async () => {
     try {
       setStatus('loading');
+      setErrorMessage(null);
       const batch = await gasService.next();
+      
+      if (batch.status !== 'success') {
+        throw new Error(batch.status || 'Failed to fetch next batch');
+      }
+
       setCurrentBatch(batch);
       
       // Initialize results for the new batch
@@ -70,7 +82,10 @@ export default function App() {
       // Process images one by one with Gemini
       for (const img of batch.images) {
         try {
-          const base64 = await imageToBase64(img.directDownloadUrl);
+          let base64 = img.base64;
+          if (!base64) {
+            base64 = await imageToBase64(img.directDownloadUrl);
+          }
           const analysis = await analyzeImage(base64);
           
           setResults(prev => prev.map(r => 
@@ -94,6 +109,7 @@ export default function App() {
       }
     } catch (error) {
       console.error(error);
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to fetch next batch');
       setStatus('error');
     }
   };
@@ -176,6 +192,29 @@ export default function App() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <AnimatePresence mode="wait">
+          {errorMessage && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mb-8 p-4 bg-red-900/20 border border-red-900/30 rounded-xl flex items-center gap-3 text-red-400"
+            >
+              <div className="bg-red-900/40 p-2 rounded-lg">
+                <AlertCircle size={20} />
+              </div>
+              <div>
+                <p className="font-bold text-sm">System Error</p>
+                <p className="text-xs opacity-80">{errorMessage}</p>
+              </div>
+              <button 
+                onClick={() => setErrorMessage(null)}
+                className="ml-auto p-1 hover:bg-red-900/20 rounded-md transition-colors"
+              >
+                <X size={16} />
+              </button>
+            </motion.div>
+          )}
+
           {status === 'idle' ? (
             <motion.div
               key="idle"

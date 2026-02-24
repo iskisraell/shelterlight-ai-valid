@@ -3,13 +3,17 @@ export interface DriveImage {
   name: string;
   previewUrl: string;
   directDownloadUrl: string;
+  base64?: string;
+  mimeType?: string;
 }
 
 export interface BatchResponse {
+  status: string;
   folderName: string;
   folderId: string;
   batchIndex: number;
   totalBatches: number;
+  imagesFoundInFolder: number;
   images: DriveImage[];
 }
 
