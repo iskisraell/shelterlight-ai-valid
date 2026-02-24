@@ -1,0 +1,5 @@
+{
+  "name": "ShelterLight AI Validator",
+  "description": "HITL validation tool for AI-powered bus shelter lighting analysis.",
+  "requestFramePermissions": []
+}
