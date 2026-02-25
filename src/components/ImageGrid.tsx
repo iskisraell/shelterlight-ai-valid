@@ -1,6 +1,6 @@
 import { ImageResult } from '../types';
 import { ImageCard } from './ImageCard';
-import { motion } from 'motion/react';
+import { motion } from "motion/react";
 
 interface ImageGridProps {
   results: ImageResult[];
@@ -12,12 +12,12 @@ interface ImageGridProps {
 export function ImageGrid({ results, onConfirm, onOverride, onView }: ImageGridProps) {
   if (results.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-zinc-500">
-        <div className="w-16 h-16 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-4">
-          <span className="text-2xl">📁</span>
+      <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+        <div className="w-20 h-20 rounded-[20px] bg-gray-100 border border-gray-200 flex items-center justify-center mb-6 shadow-soft">
+          <span className="text-3xl">📁</span>
         </div>
-        <p className="text-lg font-medium">No images in current batch</p>
-        <p className="text-sm">Fetch a batch to start the analysis</p>
+        <p className="text-lg font-semibold text-gray-500">No images in current batch</p>
+        <p className="text-sm text-gray-400 mt-1">Fetch a batch to start the analysis</p>
       </div>
     );
   }

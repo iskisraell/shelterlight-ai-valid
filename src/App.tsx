@@ -27,7 +27,6 @@ export default function App() {
     name: "",
   });
 
-  // Initialize the queue
   const handleInit = async () => {
     try {
       setStatus("loading");
@@ -43,7 +42,6 @@ export default function App() {
     }
   };
 
-  // Reset the system
   const handleReset = async () => {
     if (
       !confirm(
@@ -68,7 +66,6 @@ export default function App() {
     }
   };
 
-  // Fetch next batch and trigger AI analysis
   const handleNext = async () => {
     try {
       setStatus("loading");
@@ -89,7 +86,6 @@ export default function App() {
 
       setCurrentBatch(batch);
 
-      // Initialize results for the new batch
       const initialResults: ImageResult[] = batch.images.map((img) => ({
         folderName: batch.folderName,
         image: img,
@@ -102,7 +98,6 @@ export default function App() {
       setResults(initialResults);
       setStatus("ready");
 
-      // Process images one by one with Gemini
       for (const img of batch.images) {
         try {
           let base64 = img.base64;
@@ -150,7 +145,6 @@ export default function App() {
     }
   };
 
-  // Confirm AI result
   const handleConfirm = (id: string) => {
     setResults((prev) => {
       const updated = prev.map((r) => {
@@ -167,7 +161,6 @@ export default function App() {
         return r;
       });
 
-      // Update history
       const confirmedItem = updated.find((r) => r.image.id === id);
       if (confirmedItem) {
         setHistory((h) => {
@@ -180,7 +173,6 @@ export default function App() {
     });
   };
 
-  // Override AI result
   const handleOverride = (id: string) => {
     setResults((prev) => {
       const updated = prev.map((r) => {
@@ -197,7 +189,6 @@ export default function App() {
         return r;
       });
 
-      // Update history
       const overriddenItem = updated.find((r) => r.image.id === id);
       if (overriddenItem) {
         setHistory((h) => {
@@ -219,7 +210,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-gray-50 text-black selection:bg-[#FF4F00]/20">
       <Dashboard
         status={status}
         onInit={handleInit}
@@ -238,25 +229,25 @@ export default function App() {
         }
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <AnimatePresence mode="wait">
           {errorMessage && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="mb-8 p-4 bg-red-900/20 border border-red-900/30 rounded-xl flex items-center gap-3 text-red-400"
+              className="mb-8 p-5 bg-red-50 border border-red-100 rounded-[20px] flex items-center gap-4 text-red-600 shadow-soft"
             >
-              <div className="bg-red-900/40 p-2 rounded-lg">
+              <div className="bg-red-100 p-2.5 rounded-[12px]">
                 <AlertCircle size={20} />
               </div>
-              <div>
+              <div className="flex-1">
                 <p className="font-bold text-sm">System Error</p>
                 <p className="text-xs opacity-80">{errorMessage}</p>
               </div>
               <button
                 onClick={() => setErrorMessage(null)}
-                className="ml-auto p-1 hover:bg-red-900/20 rounded-md transition-colors"
+                className="ml-auto p-2 hover:bg-red-100 rounded-[8px] transition-colors"
               >
                 <X size={16} />
               </button>
@@ -271,17 +262,17 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.95 }}
               className="flex flex-col items-center justify-center py-32 text-center"
             >
-              <div className="w-24 h-24 bg-zinc-900 rounded-3xl border border-zinc-800 flex items-center justify-center mb-8 shadow-2xl">
-                <span className="text-4xl">⚡</span>
+              <div className="w-28 h-28 bg-white rounded-[24px] border border-gray-200 flex items-center justify-center mb-10 shadow-soft-md">
+                <span className="text-5xl">⚡</span>
               </div>
-              <h2 className="text-3xl font-bold mb-4">Ready to Analyze</h2>
-              <p className="text-zinc-500 max-w-md mx-auto mb-8">
+              <h2 className="text-4xl font-bold mb-4 text-black">Ready to Analyze</h2>
+              <p className="text-gray-500 max-w-md mx-auto mb-10 text-lg">
                 Connect to the Google Drive queue to begin validating bus
                 shelter lighting conditions with Gemini Vision AI.
               </p>
               <button
                 onClick={handleInit}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-emerald-500/20"
+                className="bg-[#FF4F00] hover:bg-[#E64700] text-black px-10 py-4 rounded-[12px] font-bold transition-all shadow-glow-primary hover:shadow-soft-md"
               >
                 Initialize System
               </button>
@@ -294,16 +285,16 @@ export default function App() {
             >
               <div className="flex items-center justify-between mb-8">
                 <div>
-                  <h2 className="text-2xl font-bold">Current Batch</h2>
-                  <p className="text-zinc-500 text-sm">
+                  <h2 className="text-2xl font-bold text-black">Current Batch</h2>
+                  <p className="text-gray-500 text-sm mt-1">
                     {results.filter((r) => r.status === "completed").length} of{" "}
                     {results.length} images analyzed by AI
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-xs font-medium">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span className="text-zinc-400">
+                <div className="flex items-center gap-6 text-xs font-semibold">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#3D7700]"></span>
+                    <span className="text-gray-500">
                       Validated:{" "}
                       {
                         history.filter(
@@ -312,9 +303,9 @@ export default function App() {
                       }
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-zinc-700"></span>
-                    <span className="text-zinc-400">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+                    <span className="text-gray-500">
                       Total Progress: {history.length}
                     </span>
                   </div>
@@ -339,18 +330,17 @@ export default function App() {
         imageName={lightbox.name}
       />
 
-      {/* Footer Info */}
-      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-zinc-900 mt-12">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-zinc-600 text-xs">
+      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-gray-200 mt-12">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-gray-400 text-xs">
           <p>© 2026 Eletromidia • AI Lighting Validation System</p>
-          <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-zinc-400 transition-colors">
+          <div className="flex items-center gap-8">
+            <a href="#" className="hover:text-[#FF4F00] transition-colors">
               Documentation
             </a>
-            <a href="#" className="hover:text-zinc-400 transition-colors">
+            <a href="#" className="hover:text-[#FF4F00] transition-colors">
               API Status
             </a>
-            <a href="#" className="hover:text-zinc-400 transition-colors">
+            <a href="#" className="hover:text-[#FF4F00] transition-colors">
               Support
             </a>
           </div>

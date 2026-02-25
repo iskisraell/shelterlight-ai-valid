@@ -1,27 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,300..800;1,300..800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Rethink Sans", system-ui, Arial, Helvetica, sans-serif;
+  
+  --color-primary: #FF4F00;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+  
+  --color-accent-purple: #4E18FF;
+  --color-accent-yellow: #FECC14;
+  --color-accent-pink: #F577ED;
+  --color-accent-green: #3D7700;
+  
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-24: 96px;
+  
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.08);
+  --shadow-soft-md: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --shadow-soft-lg: 0 16px 48px rgba(0, 0, 0, 0.16);
+  --shadow-glow-primary: 0 4px 24px rgba(255, 79, 0, 0.25);
+  --shadow-glow-purple: 0 4px 24px rgba(78, 24, 255, 0.25);
 }
 
 @layer base {
   body {
-    @apply bg-black text-zinc-100 antialiased;
+    @apply bg-white text-black antialiased;
+    font-family: var(--font-sans);
+  }
+  
+  * {
+    font-family: var(--font-sans);
   }
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-zinc-950;
+  background: #f5f5f5;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-zinc-800 rounded-full border-2 border-zinc-950 hover:bg-zinc-700 transition-colors;
+  background: #d4d4d4;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b4b4b4;
 }
