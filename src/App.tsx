@@ -1,83 +1,106 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Dashboard } from './components/Dashboard';
-import { ImageGrid } from './components/ImageGrid';
-import { Lightbox } from './components/Lightbox';
-import { gasService } from './services/gasService';
-import { analyzeImage, imageToBase64 } from './services/geminiService';
-import { ImageResult, QueueStatus, BatchResponse } from './types';
-import { exportToExcel } from './utils/excelExport';
-import { motion, AnimatePresence } from 'motion/react';
-import { AlertCircle, X } from 'lucide-react';
+import { useState } from "react";
+import { Dashboard } from "./components/Dashboard";
+import { ImageGrid } from "./components/ImageGrid";
+import { Lightbox } from "./components/Lightbox";
+import { gasService } from "./services/gasService";
+import { analyzeImage, imageToBase64 } from "./services/geminiService";
+import { BatchSuccessResponse, ImageResult, QueueStatus } from "./types";
+import { exportToExcel } from "./utils/excelExport";
+import { motion, AnimatePresence } from "motion/react";
+import { AlertCircle, X } from "lucide-react";
 
 export default function App() {
-  const [status, setStatus] = useState<QueueStatus>('idle');
+  const [status, setStatus] = useState<QueueStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [currentBatch, setCurrentBatch] = useState<BatchResponse | null>(null);
+  const [currentBatch, setCurrentBatch] = useState<BatchSuccessResponse | null>(
+    null,
+  );
   const [results, setResults] = useState<ImageResult[]>([]);
   const [history, setHistory] = useState<ImageResult[]>([]);
-  const [lightbox, setLightbox] = useState<{ isOpen: boolean; url: string; name: string }>({
+  const [lightbox, setLightbox] = useState<{
+    isOpen: boolean;
+    url: string;
+    name: string;
+  }>({
     isOpen: false,
-    url: '',
-    name: ''
+    url: "",
+    name: "",
   });
 
   // Initialize the queue
   const handleInit = async () => {
     try {
-      setStatus('loading');
+      setStatus("loading");
       setErrorMessage(null);
       await gasService.init();
-      setStatus('ready');
+      setStatus("ready");
     } catch (error) {
       console.error(error);
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to initialize queue');
-      setStatus('error');
+      setErrorMessage(
+        error instanceof Error ? error.message : "Failed to initialize queue",
+      );
+      setStatus("error");
     }
   };
 
   // Reset the system
   const handleReset = async () => {
-    if (!confirm('Are you sure you want to reset the system? This will clear all progress.')) return;
+    if (
+      !confirm(
+        "Are you sure you want to reset the system? This will clear all progress.",
+      )
+    )
+      return;
     try {
-      setStatus('loading');
+      setStatus("loading");
       setErrorMessage(null);
       await gasService.reset();
       setCurrentBatch(null);
       setResults([]);
       setHistory([]);
-      setStatus('idle');
+      setStatus("idle");
     } catch (error) {
       console.error(error);
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to reset system');
-      setStatus('error');
+      setErrorMessage(
+        error instanceof Error ? error.message : "Failed to reset system",
+      );
+      setStatus("error");
     }
   };
 
   // Fetch next batch and trigger AI analysis
   const handleNext = async () => {
     try {
-      setStatus('loading');
+      setStatus("loading");
       setErrorMessage(null);
       const batch = await gasService.next();
-      
-      if (batch.status !== 'success') {
-        throw new Error(batch.status || 'Failed to fetch next batch');
+
+      if ("error" in batch) {
+        throw new Error(batch.error || "Failed to fetch next batch");
+      }
+
+      if (batch.status === "done") {
+        setCurrentBatch(null);
+        setResults([]);
+        setErrorMessage(batch.message);
+        setStatus("ready");
+        return;
       }
 
       setCurrentBatch(batch);
-      
+
       // Initialize results for the new batch
-      const initialResults: ImageResult[] = batch.images.map(img => ({
+      const initialResults: ImageResult[] = batch.images.map((img) => ({
         folderName: batch.folderName,
         image: img,
         aiResult: null,
         humanOverride: null,
-        finalStatus: 'UNKNOWN',
-        status: 'analyzing'
+        finalStatus: "UNKNOWN",
+        status: "analyzing",
       }));
-      
+
       setResults(initialResults);
-      setStatus('ready');
+      setStatus("ready");
 
       // Process images one by one with Gemini
       for (const img of batch.images) {
@@ -86,81 +109,99 @@ export default function App() {
           if (!base64) {
             base64 = await imageToBase64(img.directDownloadUrl);
           }
-          const analysis = await analyzeImage(base64);
-          
-          setResults(prev => prev.map(r => 
-            r.image.id === img.id 
-              ? { 
-                  ...r, 
-                  aiResult: analysis, 
-                  status: 'completed', 
-                  finalStatus: analysis.lightsOn ? 'ON' : 'OFF' 
-                } 
-              : r
-          ));
+          const analysis = await analyzeImage(
+            base64,
+            img.mimeType || "image/jpeg",
+          );
+
+          setResults((prev) =>
+            prev.map((r) =>
+              r.image.id === img.id
+                ? {
+                    ...r,
+                    aiResult: analysis,
+                    status: "completed",
+                    finalStatus: analysis.lightsOn ? "ON" : "OFF",
+                  }
+                : r,
+            ),
+          );
         } catch (err) {
           console.error(`Error analyzing ${img.name}:`, err);
-          setResults(prev => prev.map(r => 
-            r.image.id === img.id 
-              ? { ...r, status: 'error', error: err instanceof Error ? err.message : 'Unknown error' } 
-              : r
-          ));
+          setResults((prev) =>
+            prev.map((r) =>
+              r.image.id === img.id
+                ? {
+                    ...r,
+                    status: "error",
+                    error: err instanceof Error ? err.message : "Unknown error",
+                  }
+                : r,
+            ),
+          );
         }
       }
     } catch (error) {
       console.error(error);
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to fetch next batch');
-      setStatus('error');
+      setErrorMessage(
+        error instanceof Error ? error.message : "Failed to fetch next batch",
+      );
+      setStatus("error");
     }
   };
 
   // Confirm AI result
   const handleConfirm = (id: string) => {
-    setResults(prev => {
-      const updated = prev.map(r => {
+    setResults((prev) => {
+      const updated = prev.map((r) => {
         if (r.image.id === id && r.aiResult) {
+          const finalStatus: ImageResult["finalStatus"] = r.aiResult.lightsOn
+            ? "ON"
+            : "OFF";
           return {
             ...r,
             humanOverride: false,
-            finalStatus: r.aiResult.lightsOn ? 'ON' : 'OFF'
+            finalStatus,
           };
         }
         return r;
       });
-      
+
       // Update history
-      const confirmedItem = updated.find(r => r.image.id === id);
+      const confirmedItem = updated.find((r) => r.image.id === id);
       if (confirmedItem) {
-        setHistory(h => {
-          const filtered = h.filter(item => item.image.id !== id);
+        setHistory((h) => {
+          const filtered = h.filter((item) => item.image.id !== id);
           return [...filtered, confirmedItem];
         });
       }
-      
+
       return updated;
     });
   };
 
   // Override AI result
   const handleOverride = (id: string) => {
-    setResults(prev => {
-      const updated = prev.map(r => {
+    setResults((prev) => {
+      const updated = prev.map((r) => {
         if (r.image.id === id && r.aiResult) {
-          const newStatus = r.aiResult.lightsOn ? 'OFF' : 'ON';
+          const finalStatus: ImageResult["finalStatus"] = r.aiResult.lightsOn
+            ? "OFF"
+            : "ON";
           return {
             ...r,
             humanOverride: true,
-            finalStatus: newStatus as 'ON' | 'OFF'
+            finalStatus,
           };
         }
         return r;
       });
 
       // Update history
-      const overriddenItem = updated.find(r => r.image.id === id);
+      const overriddenItem = updated.find((r) => r.image.id === id);
       if (overriddenItem) {
-        setHistory(h => {
-          const filtered = h.filter(item => item.image.id !== id);
+        setHistory((h) => {
+          const filtered = h.filter((item) => item.image.id !== id);
           return [...filtered, overriddenItem];
         });
       }
@@ -187,7 +228,14 @@ export default function App() {
         onExport={handleExport}
         hasHistory={history.length > 0}
         folderName={currentBatch?.folderName}
-        batchInfo={currentBatch ? { current: currentBatch.batchIndex, total: currentBatch.totalBatches } : undefined}
+        batchInfo={
+          currentBatch
+            ? {
+                current: currentBatch.batchIndex,
+                total: currentBatch.totalBatches,
+              }
+            : undefined
+        }
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -206,7 +254,7 @@ export default function App() {
                 <p className="font-bold text-sm">System Error</p>
                 <p className="text-xs opacity-80">{errorMessage}</p>
               </div>
-              <button 
+              <button
                 onClick={() => setErrorMessage(null)}
                 className="ml-auto p-1 hover:bg-red-900/20 rounded-md transition-colors"
               >
@@ -215,7 +263,7 @@ export default function App() {
             </motion.div>
           )}
 
-          {status === 'idle' ? (
+          {status === "idle" ? (
             <motion.div
               key="idle"
               initial={{ opacity: 0, scale: 0.95 }}
@@ -228,7 +276,8 @@ export default function App() {
               </div>
               <h2 className="text-3xl font-bold mb-4">Ready to Analyze</h2>
               <p className="text-zinc-500 max-w-md mx-auto mb-8">
-                Connect to the Google Drive queue to begin validating bus shelter lighting conditions with Gemini Vision AI.
+                Connect to the Google Drive queue to begin validating bus
+                shelter lighting conditions with Gemini Vision AI.
               </p>
               <button
                 onClick={handleInit}
@@ -247,17 +296,27 @@ export default function App() {
                 <div>
                   <h2 className="text-2xl font-bold">Current Batch</h2>
                   <p className="text-zinc-500 text-sm">
-                    {results.filter(r => r.status === 'completed').length} of {results.length} images analyzed by AI
+                    {results.filter((r) => r.status === "completed").length} of{" "}
+                    {results.length} images analyzed by AI
                   </p>
                 </div>
                 <div className="flex items-center gap-4 text-xs font-medium">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span className="text-zinc-400">Validated: {history.filter(h => h.folderName === currentBatch?.folderName).length}</span>
+                    <span className="text-zinc-400">
+                      Validated:{" "}
+                      {
+                        history.filter(
+                          (h) => h.folderName === currentBatch?.folderName,
+                        ).length
+                      }
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-zinc-700"></span>
-                    <span className="text-zinc-400">Total Progress: {history.length}</span>
+                    <span className="text-zinc-400">
+                      Total Progress: {history.length}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -275,7 +334,7 @@ export default function App() {
 
       <Lightbox
         isOpen={lightbox.isOpen}
-        onClose={() => setLightbox(prev => ({ ...prev, isOpen: false }))}
+        onClose={() => setLightbox((prev) => ({ ...prev, isOpen: false }))}
         imageUrl={lightbox.url}
         imageName={lightbox.name}
       />
@@ -285,9 +344,15 @@ export default function App() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-zinc-600 text-xs">
           <p>© 2026 Eletromidia • AI Lighting Validation System</p>
           <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-zinc-400 transition-colors">Documentation</a>
-            <a href="#" className="hover:text-zinc-400 transition-colors">API Status</a>
-            <a href="#" className="hover:text-zinc-400 transition-colors">Support</a>
+            <a href="#" className="hover:text-zinc-400 transition-colors">
+              Documentation
+            </a>
+            <a href="#" className="hover:text-zinc-400 transition-colors">
+              API Status
+            </a>
+            <a href="#" className="hover:text-zinc-400 transition-colors">
+              Support
+            </a>
           </div>
         </div>
       </footer>

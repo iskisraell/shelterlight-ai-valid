@@ -1,20 +1,56 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# ShelterLight AI Validator (Frontend)
 
-# Run and deploy your AI Studio app
+React + Vite interface for human-in-the-loop validation of bus shelter lighting analysis.
 
-This contains everything you need to run your app locally.
+## Stack
 
-View your app in AI Studio: https://ai.studio/apps/68d77391-5364-41ea-b961-60f57c12a00b
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- Gemini (`@google/genai`)
 
-## Run Locally
+## Requirements
 
-**Prerequisites:**  Node.js
+- Bun 1.x (recommended)
+- Gemini API key
+- Google Apps Script API URL (`ImageBatchAPI` web app)
 
+## Setup
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   - `bun install`
+2. Create `.env.local` using `.env.example` as base.
+3. Set these values:
+   - `GEMINI_API_KEY="your_key_here"`
+   - `VITE_GAS_API_URL="https://script.google.com/macros/s/<deployment-id>/exec"`
+4. Start dev server:
+   - `bun run dev`
+
+## Scripts
+
+- `bun run dev` - Start local dev server.
+- `bun run lint` - TypeScript check (`tsc --noEmit`).
+- `bun run build` - Production build.
+- `bun run preview` - Preview build output.
+
+## API Mapping (ImageBatchAPI)
+
+- `init` -> `GET <GAS_URL>?action=init`
+- `next` -> `GET <GAS_URL>?action=next`
+- `reset` -> `GET <GAS_URL>?action=reset`
+
+Expected `next` payload keys used by frontend:
+
+- `status`
+- `folderName`
+- `folderId`
+- `batchIndex`
+- `totalBatches`
+- `imagesFoundInFolder`
+- `images[]` with `id`, `name`, `mimeType`, `previewUrl`, `directDownloadUrl`, `base64`
+
+## Notes
+
+- Calling the backend URL without `action` returns an error by design.
+- The frontend handles `status: "done"` from `next` and displays completion message.

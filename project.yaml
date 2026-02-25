@@ -1,0 +1,18 @@
+name: shelterlight-ai-valid
+description: Frontend for AI + human validation of bus shelter lighting
+runtime: bun
+stack:
+  - react
+  - typescript
+  - vite
+  - tailwindcss
+  - google-genai
+conventions:
+  strict_typescript: true
+  stable_backend_contract: true
+  no_secret_commits: true
+scripts:
+  dev: bun run dev
+  lint: bun run lint
+  build: bun run build
+  preview: bun run preview

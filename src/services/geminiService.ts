@@ -3,7 +3,10 @@ import { GeminiAnalysis } from "../types";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
-export async function analyzeImage(base64Image: string): Promise<GeminiAnalysis> {
+export async function analyzeImage(
+  base64Image: string,
+  mimeType = "image/jpeg",
+): Promise<GeminiAnalysis> {
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash-latest",
     contents: [
@@ -11,12 +14,12 @@ export async function analyzeImage(base64Image: string): Promise<GeminiAnalysis>
         parts: [
           {
             inlineData: {
-              mimeType: "image/jpeg",
+              mimeType,
               data: base64Image,
             },
           },
           {
-            text: "Analyze this image of a bus shelter. Are the lights in the ceiling turned on? Output strictly valid JSON with this structure: { \"lightsOn\": boolean, \"confidence\": number, \"explanation\": \"Brief reason\" }",
+            text: 'Analyze this image of a bus shelter. Are the lights in the ceiling turned on? Output strictly valid JSON with this structure: { "lightsOn": boolean, "confidence": number, "explanation": "Brief reason" }',
           },
         ],
       },

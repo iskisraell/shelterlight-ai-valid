@@ -1,0 +1,4 @@
+2026-02-24 - Added missing project bootstrap files (AGENTS, PROJECT-OVERVIEW, project.yaml, AGENT-EDITABLE).
+2026-02-24 - Fixed frontend API response typing for success/done/error states.
+2026-02-24 - Fixed TypeScript state update narrowing in App.tsx.
+2026-02-24 - Updated image rendering to use base64 mapping when available.

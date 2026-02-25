@@ -5,10 +5,12 @@ export interface DriveImage {
   directDownloadUrl: string;
   base64?: string;
   mimeType?: string;
+  driveViewerUrl?: string;
+  iframeEmbed?: string;
 }
 
-export interface BatchResponse {
-  status: string;
+export interface BatchSuccessResponse {
+  status: "success";
   folderName: string;
   folderId: string;
   batchIndex: number;
@@ -16,6 +18,22 @@ export interface BatchResponse {
   imagesFoundInFolder: number;
   images: DriveImage[];
 }
+
+export interface BatchDoneResponse {
+  status: "done";
+  message: string;
+}
+
+export interface BatchErrorResponse {
+  status?: "error";
+  error: string;
+  message?: string;
+}
+
+export type BatchResponse =
+  | BatchSuccessResponse
+  | BatchDoneResponse
+  | BatchErrorResponse;
 
 export interface GeminiAnalysis {
   lightsOn: boolean;
@@ -28,9 +46,9 @@ export interface ImageResult {
   image: DriveImage;
   aiResult: GeminiAnalysis | null;
   humanOverride: boolean | null; // null = not reviewed, true = override (different from AI), false = confirm (same as AI)
-  finalStatus: 'ON' | 'OFF' | 'UNKNOWN';
-  status: 'pending' | 'analyzing' | 'completed' | 'error';
+  finalStatus: "ON" | "OFF" | "UNKNOWN";
+  status: "pending" | "analyzing" | "completed" | "error";
   error?: string;
 }
 
-export type QueueStatus = 'idle' | 'loading' | 'ready' | 'error';
+export type QueueStatus = "idle" | "loading" | "ready" | "error";
