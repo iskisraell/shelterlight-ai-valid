@@ -2,3 +2,7 @@
 2026-02-24 - Fixed frontend API response typing for success/done/error states.
 2026-02-24 - Fixed TypeScript state update narrowing in App.tsx.
 2026-02-24 - Updated image rendering to use base64 mapping when available.
+2026-02-25 - Restored App.tsx workflow logic on top of redesigned Eletromidia UI styles.
+2026-02-25 - Added in-session previous navigation via cached batch history.
+2026-02-25 - Removed corsproxy dependency from gasService and added robust redirect/login diagnostics.
+2026-02-25 - Wired Vite dev proxy (`/api/gas/*`) for local API calls.

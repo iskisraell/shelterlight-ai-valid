@@ -1,0 +1,23 @@
+{
+  "status": "success",
+  "folderName": "a02595 R santa Rita 790",
+  "folderId": "1c90BOYdmRvBT7Whb2mMamEuY_Nff6Rbd",
+  "batchIndex": 1,
+  "totalBatches": 358,
+  "imagesFoundInFolder": 19,
+  "images": [
+    {
+      "id": "1daU7lItIUEmYGj3MU9bR1ivBwBJCVRBP",
+      "name": "TimePhoto_20260130_221637.jpg",
+      "mimeType": "image/jpeg",
+      "driveViewerUrl": "https://drive.google.com/file/d/1daU7lItIUEmYGj3MU9bR1ivBwBJCVRBP/view?usp=drivesdk",
+      "previewUrl": "https://drive.google.com/file/d/1daU7lItIUEmYGj3MU9bR1ivBwBJCVRBP/preview",
+      "iframeEmbed": "<iframe src=\"https://drive.google.com/file/d/1daU7lItIUEmYGj3MU9bR1ivBwBJCVRBP/preview\" width=\"640\" height=\"480\" allow=\"autoplay\"></iframe>",
+      "directDownloadUrl": "https://drive.google.com/uc?export=download&id=1daU7lItIUEmYGj3MU9bR1ivBwBJCVRBP",
+      "base64": "<omitted>",
+      "base64Preview": "/9j/4QLgRXhpZgAATU0AKgAAAAgACgEAAAMAAAABAoAAAAEQAAIAAAAJAAAAhgEBAAMAAAABAeAAAAEx",
+      "base64Length": 107332
+    }
+  ],
+  "imagesSampleCount": 1
+}

@@ -1,0 +1,3 @@
+{
+  "error": "Invalid action. Use '?action=init' (build), '?action=next' (fetch), '?action=current' (current), '?action=prev' (previous), or '?action=reset' (force rescan)."
+}

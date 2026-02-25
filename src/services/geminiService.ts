@@ -1,12 +1,12 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import { GeminiAnalysis } from "../types";
+import type { GeminiAnalysis } from "../types";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 export async function analyzeImage(
   base64Image: string,
   mimeType = "image/jpeg",
-): Promise<GeminiAnalysis> {
+) {
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash-latest",
     contents: [
@@ -40,20 +40,5 @@ export async function analyzeImage(
 
   const text = response.text;
   if (!text) throw new Error("No response from Gemini");
-  return JSON.parse(text);
-}
-
-export async function imageToBase64(url: string): Promise<string> {
-  const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
-  const response = await fetch(proxyUrl);
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = reader.result as string;
-      resolve(base64.split(",")[1]);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+  return JSON.parse(text) as GeminiAnalysis;
 }

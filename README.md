@@ -38,6 +38,8 @@ React + Vite interface for human-in-the-loop validation of bus shelter lighting 
 
 - `init` -> `GET <GAS_URL>?action=init`
 - `next` -> `GET <GAS_URL>?action=next`
+- `current` -> `GET <GAS_URL>?action=current`
+- `prev` -> `GET <GAS_URL>?action=prev`
 - `reset` -> `GET <GAS_URL>?action=reset`
 
 Expected `next` payload keys used by frontend:
@@ -54,3 +56,5 @@ Expected `next` payload keys used by frontend:
 
 - Calling the backend URL without `action` returns an error by design.
 - The frontend handles `status: "done"` from `next` and displays completion message.
+- In dev, frontend calls `/api/gas/*` through Vite proxy to avoid browser CORS issues.
+- If API redirects to `accounts.google.com/ServiceLogin`, you are using a private/stale deployment URL.

@@ -1,13 +1,22 @@
-import { Play, RotateCcw, SkipForward, Download, Loader2 } from 'lucide-react';
-import { QueueStatus } from '../types';
+import {
+  Play,
+  RotateCcw,
+  SkipBack,
+  SkipForward,
+  Download,
+  Loader2,
+} from "lucide-react";
+import { QueueStatus } from "../types";
 
 interface DashboardProps {
   status: QueueStatus;
   onInit: () => void;
+  onPrevious: () => void;
   onNext: () => void;
   onReset: () => void;
   onExport: () => void;
   hasHistory: boolean;
+  canPrevious: boolean;
   folderName?: string;
   batchInfo?: { current: number; total: number };
 }
@@ -15,14 +24,16 @@ interface DashboardProps {
 export function Dashboard({
   status,
   onInit,
+  onPrevious,
   onNext,
   onReset,
   onExport,
   hasHistory,
+  canPrevious,
   folderName,
-  batchInfo
+  batchInfo,
 }: DashboardProps) {
-  const isLoading = status === 'loading';
+  const isLoading = status === "loading";
 
   return (
     <div className="bg-white border-b border-gray-200 sticky top-0 z-40 backdrop-blur-xl bg-white/95 shadow-soft">
@@ -56,13 +67,26 @@ export function Dashboard({
               <Play size={16} className="text-[#FF4F00]" />
               Initialize
             </button>
-            
+
+            <button
+              onClick={onPrevious}
+              disabled={isLoading || !canPrevious}
+              className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-black px-5 py-2.5 rounded-[12px] text-sm font-semibold transition-all disabled:opacity-50 shadow-soft hover:shadow-soft-md"
+            >
+              <SkipBack size={16} className="text-[#4E18FF]" />
+              Previous
+            </button>
+
             <button
               onClick={onNext}
               disabled={isLoading}
               className="flex items-center gap-2 bg-[#FF4F00] hover:bg-[#E64700] text-black px-5 py-2.5 rounded-[12px] text-sm font-semibold transition-all disabled:opacity-50 shadow-glow-primary hover:shadow-soft-md"
             >
-              {isLoading ? <Loader2 size={16} className="animate-spin" /> : <SkipForward size={16} />}
+              {isLoading ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <SkipForward size={16} />
+              )}
               Next Batch
             </button>
 
